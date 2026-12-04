@@ -1,7 +1,18 @@
 `timescale 1ns/1ps
 
+// File: uart_tb.v
+// Author: Diego Dominguez
+// Hierarchy: UART verification / Verilog testbench
+//
+// Description:
+// Connects the transmitter to the receiver and applies two payloads to
+// exercise the serial loopback and observe the received data.
+//
+// Clock domains:
+//  - clk: generated testbench clock supplied to the TX and RX modules
 module uart_tb;
 
+  // Use a 1 MHz clock for the UART loopback simulation.
   localparam CLK_PERIOD = 1000; // Clock period in nanoseconds (1 MHz clock)
 
   reg clk, start_tx;
@@ -11,6 +22,7 @@ module uart_tb;
   wire [7:0] data_out;
   
 
+  // Connect the transmitter serial output to the receiver serial input.
   uart_rx_top uart_rx_ins(
     .clk(clk),
     .data_in(data_tx_rx),
@@ -26,6 +38,7 @@ module uart_tb;
   );
 
   initial begin
+    // Initialize inputs, monitor receive results, and record a waveform.
     $monitor($time, "%b %b %h", start_tx, done, data_out);
     $dumpfile("uart_tb.vcd");
     $dumpvars(0, uart_tb);
@@ -37,6 +50,7 @@ module uart_tb;
   end
 
   initial begin
+    // Send two payloads with separate start requests.
     #(CLK_PERIOD/2)
     start_tx = 1'b1;
     data_in = 8'hA5;
@@ -51,6 +65,7 @@ module uart_tb;
 
   end
 
+  // Generate the shared system clock.
   always #(CLK_PERIOD/2) clk = ~clk;
 
 

@@ -20,21 +20,24 @@ bit stream into a byte and marks completion.
 ## Module organization
 | File | Module name | Description |
 | --- | --- | --- |
+| uart_top.v | uart_top | Integrated TX-to-RX loopback wrapper |
 | uart_tx_top.v | uart_tx_top | Top-level UART transmitter wrapper |
-| uart_tx_fsm.v | uart_tx_fsm | TX FSM with frame sequencing and parity timing |
-| uart_tx_datapath.v | uart_tx_datapath | TX bit selection, mux routing, and parity support |
-| uart_tx_register.v | uart_tx_register | Serial register that drives the TX output |
-| uart_tx_mux.v | uart_tx_mux | Selector for start/data/parity/idle values |
-| uart_tx_PIPO.v | uart_tx_PIPO | Input register used to store the payload during TX |
-| uart_baud_tick_gen.v | uart_baud_tick_gen | Baud-rate tick generator with clear support |
-| uart_bit_counter.v | uart_bit_counter | Bit counter used for frame progression |
-| uart_parity_calculator.v | uart_parity_calculator | XOR-based parity generator |
+| utils/uart_tx_fsm.v | uart_tx_fsm | TX FSM with frame sequencing and parity timing |
+| utils/uart_tx_datapath.v | uart_tx_datapath | TX bit selection, mux routing, and parity support |
+| utils/uart_tx_register.v | uart_tx_register | Serial register that drives the TX output |
+| utils/uart_tx_mux.v | uart_tx_mux | Selector for start/data/parity/idle values |
+| utils/uart_tx_PIPO.v | uart_tx_PIPO | Input register used to store the payload during TX |
+| utils/uart_baud_tick_gen.v | uart_baud_tick_gen | Baud-rate tick generator with clear support |
+| utils/uart_bit_counter.v | uart_bit_counter | Bit counter used for frame progression |
+| utils/uart_parity_calculator.v | uart_parity_calculator | XOR-based parity generator |
 | uart_rx_top.v | uart_rx_top | Top-level UART receiver wrapper |
-| uart_rx_fsm.v | uart_rx_fsm | RX FSM for start-bit detection and sampling |
-| uart_rx_datapath.v | uart_rx_datapath | RX synchronization, shift register, and timing path |
-| uart_rx_register.v | uart_rx_register | RX shift register for byte reconstruction |
-| uart_rx_doubleFF.v | uart_rx_doubleFF | Double flip-flop synchronizer |
-| uart_tb.v | uart_tb | Testbench used to exercise TX and RX flow |
+| utils/uart_rx_fsm.v | uart_rx_fsm | RX FSM for start-bit detection and sampling |
+| utils/uart_rx_datapath.v | uart_rx_datapath | RX synchronization, shift register, and timing path |
+| utils/uart_rx_register.v | uart_rx_register | RX shift register for byte reconstruction |
+| utils/uart_rx_doubleFF.v | uart_rx_doubleFF | Double flip-flop synchronizer |
+| tb/uart_tb.v | uart_tb | Verilog testbench for TX and RX flow |
+| tb/uart_if.sv | uart_if | SystemVerilog testbench interface and clocking block |
+| tb/uart_tb.sv | uart_tb_sv | SystemVerilog testbench for the integrated UART |
 
 ## Top-level interfaces
 
@@ -164,6 +167,10 @@ The RX FSM in uart_rx_fsm controls the sequencing of the receive path:
 - BYTE_DONE: marks the end of the receive cycle and asserts done
 
 ## Functional description
+### uart_top
+This integrated wrapper connects the TX serial output to the RX serial
+input and exposes the received data, parity bit, and completion signal.
+
 ### uart_tx_top
 The top-level transmitter module instantiates the TX FSM and TX datapath,
 then exposes the serial output to the external interface.
@@ -220,10 +227,13 @@ This module shifts each sampled bit into a byte-format result register.
 This module synchronizes the external RX signal before it is used by the
 rest of the receiver logic.
 
-### uart_tb
-This testbench exercises the transmitter and receiver connection in one
-simulation environment. It is intended to validate frame timing,
-completion signaling, and the reconstruction of the serial payload.
+### Testbenches
+The `tb/uart_tb.v` testbench exercises the transmitter and receiver
+connection. The `tb/uart_tb.sv` testbench uses the interface and clocking
+block declared in `tb/uart_if.sv` to exercise the integrated UART. The
+interface groups testbench inputs and DUT outputs and coordinates their
+access with the simulation clock. Both testbenches validate frame timing,
+completion signaling, and payload handling.
 
 ## Current project status
 The UART design is currently in a structured RTL development stage. The
