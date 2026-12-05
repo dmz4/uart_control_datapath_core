@@ -1,5 +1,7 @@
 # Simulation artifacts
 *vcd
 *vvp
+*f
+obj_dir/
 
 

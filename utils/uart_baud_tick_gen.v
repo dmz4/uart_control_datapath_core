@@ -18,9 +18,9 @@ module uart_baud_tick_gen(
 );
 
   integer counter;
-  wire [7:0] limit;
+  wire [31:0] limit;
 
-  assign limit = baud_rate_sel ? 7'd104 : 7'd52; // Selects the baud rate when receptor is working because it needs 2x speed than 9600 bps to get the center of the bits
+  assign limit = baud_rate_sel ? 32'd104 : 32'd52; // Selects the baud rate when receptor is working because it needs 2x speed than 9600 bps to get the center of the bits
 
 
   // The counter is reset and a pulse is generated when the baud-period

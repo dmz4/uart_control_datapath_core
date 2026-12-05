@@ -27,11 +27,12 @@ module uart_rx_fsm(
     output reg clear_bit_counter
 );
 
-  reg [2:0] state = 4'b000;
-  reg [2:0] next_state = 4'b000;
+  reg [2:0] state = 3'b000;
+  reg [2:0] next_state = 3'b000;
 
-  parameter IDLE = 4'b000, WAIT_TICK = 4'b001;
-  parameter REC_BIT = 4'b011, PARITY_BIT = 4'b010, BYTE_DONE = 4'b110;
+  parameter IDLE = 3'b000, WAIT_TICK = 3'b001;
+  parameter REC_BIT = 3'b011, PARITY_BIT = 3'b010, BIT_STOP = 3'b110;
+  parameter BYTE_DONE = 3'b111;
 
   // State register update. The FSM advances on each rising edge.
   always @(posedge clk) begin
@@ -64,16 +65,20 @@ module uart_rx_fsm(
 
       PARITY_BIT: begin
         if (baud_tick)
-          next_state = BYTE_DONE;
+          next_state = BIT_STOP;
         else
           next_state = PARITY_BIT;
       end
 
-      BYTE_DONE: begin
+      BIT_STOP: begin
         if (baud_tick)
-          next_state = IDLE;
-        else
           next_state = BYTE_DONE;
+        else
+          next_state = BIT_STOP;
+      end
+
+      BYTE_DONE: begin
+        next_state = IDLE;
       end
 
       default: begin
@@ -127,12 +132,21 @@ module uart_rx_fsm(
         done = 0;
       end
 
-      BYTE_DONE: begin
+      BIT_STOP: begin
         baud_rate_sel = 1'b1; // baud rate 9600
         bit_counter_en = 1'b0;
         shift_reg_en = 1'b0;
         clear_baud_ticks = 1'b0;
         clear_bit_counter = 1'b0;
+        done = 0;
+      end
+
+      BYTE_DONE: begin
+        baud_rate_sel = 1'b0; // baud rate 19200
+        bit_counter_en = 1'b0;
+        shift_reg_en = 1'b0;
+        clear_baud_ticks = 1'b1;
+        clear_bit_counter = 1'b1;
         done = 1;
       end
 
