@@ -12,6 +12,7 @@
 module uart_top (
   input clk, 
   input start_tx,
+  input [1:0] parity_sel,
   input [7:0] data_in, 
   output done,
   output [7:0] data_out,
@@ -26,7 +27,8 @@ module uart_top (
     .clk(clk),
     .data_in(data_in),
     .start_tx(start_tx),
-    .tx_serial(wire_data)
+    .tx_serial(wire_data),
+    .parity_sel(parity_sel)
   );
 
   uart_rx_top uart_rx(
@@ -34,6 +36,7 @@ module uart_top (
     .data_in(wire_data),
     .data_out(data_out),
     .parity_bit(parity_bit),
+    .parity_sel(parity_sel),
     .done(done)
   );
 

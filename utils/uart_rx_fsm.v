@@ -19,6 +19,7 @@ module uart_rx_fsm(
     input start_bit,
     input baud_tick,
     input byte_done,
+    input [1:0] parity_sel,
     output reg baud_rate_sel,
     output reg bit_counter_en,
     output reg shift_reg_en,
@@ -58,7 +59,10 @@ module uart_rx_fsm(
 
       REC_BIT: begin
         if (baud_tick & byte_done)
-          next_state = PARITY_BIT;
+          if (parity_sel != 2'b00) // If parity is enabled, go to PARITY_BIT
+            next_state = PARITY_BIT;
+          else
+            next_state = BIT_STOP; // No parity, go to stop bit
         else
           next_state = REC_BIT;
       end

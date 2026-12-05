@@ -22,6 +22,7 @@ module uart_tx_fsm(
     input baud_tick,
     input start_tx,
     input byte_done,
+    input [1:0] parity_sel,
     output reg reg_input,
     output reg [1:0]  sel_next_bit,
     output reg bit_counter_en,
@@ -61,7 +62,10 @@ module uart_tx_fsm(
 
       SEND_BIT: begin
         if (baud_tick & byte_done)
-          next_state = PARITY_BIT;
+          if (parity_sel != 2'b00)
+            next_state = PARITY_BIT;
+          else
+            next_state = BYTE_DONE;
         else
           next_state = SEND_BIT;
       end

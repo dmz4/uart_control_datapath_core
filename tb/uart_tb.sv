@@ -28,7 +28,8 @@ module uart_tb_sv;
     .data_in(inc_uart_if.data_in), 
     .done(inc_uart_if.done),
     .data_out(inc_uart_if.data_out),
-    .parity_bit(inc_uart_if.parity_bit)
+    .parity_bit(inc_uart_if.parity_bit),
+    .parity_sel(inc_uart_if.parity_sel)
   );
 
   
@@ -46,6 +47,7 @@ module uart_tb_sv;
     @(inc_uart_if.cb);
     inc_uart_if.cb.start_tx <= 1'b1;
     inc_uart_if.cb.data_in <= 8'hA5;
+    inc_uart_if.cb.parity_sel <= 2'b01; // Set parity to even
     
     @(inc_uart_if.cb);
     inc_uart_if.cb.start_tx <= 1'b0;
@@ -57,6 +59,7 @@ module uart_tb_sv;
     @(inc_uart_if.cb);
 
     inc_uart_if.cb.start_tx <= 1'b1;
+    inc_uart_if.cb.parity_sel <= 2'b00; // Set parity to odd
     
     @(inc_uart_if.cb);
     inc_uart_if.cb.start_tx <= 1'b0;

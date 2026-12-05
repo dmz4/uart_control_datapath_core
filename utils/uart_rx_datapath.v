@@ -22,6 +22,7 @@ module uart_rx_datapath(
     input shift_reg_en,
     input clear_baud_ticks,
     input clear_bit_counter,
+    input [1:0] parity_sel,
     output start_bit,
     output parity_bit,
     output baud_tick,
@@ -65,6 +66,7 @@ module uart_rx_datapath(
 
   uart_parity_calculator parity_calc_inst(
     .data_in(data_out),
+    .parity_sel(parity_sel),
     .parity_out(parity_bit)
   );
 

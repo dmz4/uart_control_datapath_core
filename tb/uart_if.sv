@@ -14,6 +14,7 @@ interface uart_if (input logic clk);
   // Testbench inputs and DUT outputs shared through the interface.
   logic start_tx;
   logic [7:0] data_in;
+  logic [1:0] parity_sel;
   logic done;
   logic [7:0] data_out;
   logic parity_bit;
@@ -22,7 +23,7 @@ interface uart_if (input logic clk);
   clocking cb @(posedge clk);
     default input #1step output #1ns;
     input done, data_out, parity_bit;
-    output start_tx, data_in;
+    output start_tx, data_in, parity_sel;
   endclocking
 
   // Restrict testbench access to the clocking block.

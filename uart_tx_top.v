@@ -18,6 +18,7 @@ module uart_tx_top(
     input clk,
     input [7:0] data_in,
     input start_tx,
+    input [1:0] parity_sel,
     output tx_serial
 );
 
@@ -42,7 +43,8 @@ module uart_tx_top(
     .bit_counter_en(bit_counter_en),
     .clear_baud_ticks(clear_baud_ticks),
     .clear_bit_counter(clear_bit_counter),
-    .reg_input(reg_input)
+    .reg_input(reg_input),
+    .parity_sel(parity_sel)
   );
 
   // Datapath: it selects the bit to send, increments the bit counter,
@@ -57,6 +59,7 @@ module uart_tx_top(
     .tx_serial(tx_serial),
     .clear_baud_ticks(clear_baud_ticks),
     .clear_bit_counter(clear_bit_counter),
+    .parity_sel(parity_sel),
     .reg_input(reg_input)
   );
 

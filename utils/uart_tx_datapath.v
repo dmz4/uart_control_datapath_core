@@ -19,6 +19,7 @@ module uart_tx_datapath(
     input clk,
     input [7:0] data_in,
     input [1:0] sel_next_bit,
+    input [1:0] parity_sel,
     input bit_counter_en,
     input clear_baud_ticks,
     input clear_bit_counter,
@@ -75,6 +76,7 @@ module uart_tx_datapath(
 
   uart_parity_calculator uart_parity_inst(
     .data_in(data_in_reg),
+    .parity_sel(parity_sel),
     .parity_out(parity_out)
   );
 

@@ -11,12 +11,18 @@
 //  - none: purely combinational logic
 module uart_parity_calculator(
     input [7:0] data_in,
+    input [1:0] parity_sel,
     output reg parity_out
 );
 
   // The parity_out signal is computed as the XOR of all bits in data_in.
   always @(*) begin
-    parity_out = ^data_in;
+    if (parity_sel == 2'b01) // Even parity
+      parity_out = ^data_in;
+    else if (parity_sel == 2'b10) // Odd parity
+      parity_out = ~(^data_in);
+    else // Reserved case, default to even parity
+      parity_out = 1'b0;
   end
 
 endmodule

@@ -17,6 +17,7 @@
 module uart_rx_top(
     input clk,
     input data_in,
+    input [1:0] parity_sel,
     output [7:0] data_out,
     output parity_bit,
     output done
@@ -36,6 +37,7 @@ module uart_rx_top(
     .shift_reg_en(shift_reg_en),
     .clear_baud_ticks(clear_baud_ticks),
     .clear_bit_counter(clear_bit_counter),
+    .parity_sel(parity_sel),
     .done(done)
   );
 
@@ -52,6 +54,7 @@ module uart_rx_top(
     .data_out(data_out),
     .clear_baud_ticks(clear_baud_ticks),
     .clear_bit_counter(clear_bit_counter),
+    .parity_sel(parity_sel),
     .parity_bit(parity_bit)
   );
 
