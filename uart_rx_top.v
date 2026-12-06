@@ -19,13 +19,14 @@ module uart_rx_top(
     input data_in,
     input [1:0] parity_sel,
     output [7:0] data_out,
+    output parity_isright,
     output parity_bit,
     output done
 );
 
   wire start_bit, baud_tick, byte_done;
   wire baud_rate_sel, bit_counter_en, shift_reg_en, clear_baud_ticks, clear_bit_counter;
-
+  wire en_parity_comp, en_parity_reg;
   // Control path: detects the start bit and schedules bit sampling.
   uart_rx_fsm fsm_inst(
     .clk(clk),
@@ -38,6 +39,8 @@ module uart_rx_top(
     .clear_baud_ticks(clear_baud_ticks),
     .clear_bit_counter(clear_bit_counter),
     .parity_sel(parity_sel),
+    .en_parity_comp(en_parity_comp),
+    .en_parity_reg(en_parity_reg),
     .done(done)
   );
 
@@ -55,7 +58,10 @@ module uart_rx_top(
     .clear_baud_ticks(clear_baud_ticks),
     .clear_bit_counter(clear_bit_counter),
     .parity_sel(parity_sel),
-    .parity_bit(parity_bit)
+    .en_parity_comp(en_parity_comp),
+    .en_parity_reg(en_parity_reg),
+    .parity_bit(parity_bit),
+    .parity_isright(parity_isright)
   );
 
 endmodule

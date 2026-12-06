@@ -23,14 +23,18 @@ module uart_rx_datapath(
     input clear_baud_ticks,
     input clear_bit_counter,
     input [1:0] parity_sel,
+    input en_parity_comp,
+    input en_parity_reg,
     output start_bit,
-    output parity_bit,
+    output parity_isright,
     output baud_tick,
     output byte_done,
+    output parity_bit,
     output [7:0] data_out
 );
 
   wire [2:0] bit_index;
+  wire parity_rec;
 
   // Synchronization stage: removes metastability from the external RX line.
   uart_rx_doubleFF double_ff_inst(
@@ -68,6 +72,20 @@ module uart_rx_datapath(
     .data_in(data_out),
     .parity_sel(parity_sel),
     .parity_out(parity_bit)
+  );
+
+  uart_rx_parity_comp parity_comp_inst(
+    .parity_rec(parity_rec),
+    .parity_calc(parity_bit),
+    .enable(en_parity_comp),
+    .parity_isright(parity_isright)
+  );
+
+  uart_rx_reg_parity rx_reg_parity_inst(
+    .clk(clk),
+    .en(en_parity_reg),
+    .shift_data_in(rx_serial_in),
+    .parity_bit(parity_rec)
   );
 
 endmodule

@@ -16,6 +16,7 @@ module uart_top (
   input [7:0] data_in, 
   output done,
   output [7:0] data_out,
+  output parity_isright,
   output parity_bit
 
 ); 
@@ -35,9 +36,10 @@ module uart_top (
     .clk(clk),
     .data_in(wire_data),
     .data_out(data_out),
-    .parity_bit(parity_bit),
     .parity_sel(parity_sel),
-    .done(done)
+    .done(done),
+    .parity_isright(parity_isright),
+    .parity_bit(parity_bit)
   );
 
 

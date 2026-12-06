@@ -25,7 +25,9 @@ module uart_rx_fsm(
     output reg shift_reg_en,
     output reg clear_baud_ticks,
     output reg done,
-    output reg clear_bit_counter
+    output reg clear_bit_counter,
+    output reg en_parity_comp,
+    output reg en_parity_reg
 );
 
   reg [2:0] state = 3'b000;
@@ -101,6 +103,8 @@ module uart_rx_fsm(
         clear_baud_ticks = 1'b1;
         clear_bit_counter = 1'b1;
         done = 0;
+        en_parity_comp = 1'b0;
+        en_parity_reg = 1'b0;
       end
 
       WAIT_TICK: begin
@@ -110,6 +114,8 @@ module uart_rx_fsm(
         clear_baud_ticks = 1'b0;
         clear_bit_counter = 1'b0;
         done = 0;
+        en_parity_comp = 1'b0;
+        en_parity_reg = 1'b0;
       end
 
       REC_BIT: begin
@@ -117,6 +123,8 @@ module uart_rx_fsm(
         done = 0;
         clear_bit_counter = 1'b0;
         clear_baud_ticks = 1'b0;
+        en_parity_comp = 1'b0;
+        en_parity_reg = 1'b0;
         if (baud_tick) begin
             bit_counter_en = 1'b1;
             shift_reg_en = 1'b1;
@@ -134,6 +142,8 @@ module uart_rx_fsm(
         clear_baud_ticks = 1'b0;
         clear_bit_counter = 1'b0;
         done = 0;
+        en_parity_comp = 1'b0;
+        en_parity_reg = 1'b1;
       end
 
       BIT_STOP: begin
@@ -143,6 +153,8 @@ module uart_rx_fsm(
         clear_baud_ticks = 1'b0;
         clear_bit_counter = 1'b0;
         done = 0;
+        en_parity_comp = 1'b0;
+        en_parity_reg = 1'b0;
       end
 
       BYTE_DONE: begin
@@ -152,6 +164,8 @@ module uart_rx_fsm(
         clear_baud_ticks = 1'b1;
         clear_bit_counter = 1'b1;
         done = 1;
+        en_parity_comp = (parity_sel != 2'b00 ? 1'b1 : 1'b0); // Enable parity comparison if parity is used
+        en_parity_reg = 1'b0;
       end
 
       default: begin
@@ -161,6 +175,8 @@ module uart_rx_fsm(
         clear_baud_ticks = 1'b1;
         clear_bit_counter = 1'b1;
         done = 0;
+        en_parity_comp = 1'b0;
+        en_parity_reg = 1'b0;
       end
     endcase
   end

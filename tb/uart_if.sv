@@ -17,12 +17,13 @@ interface uart_if (input logic clk);
   logic [1:0] parity_sel;
   logic done;
   logic [7:0] data_out;
+  logic parity_isright;
   logic parity_bit;
 
   // Drive inputs and sample outputs relative to the active clock edge.
   clocking cb @(posedge clk);
     default input #1step output #1ns;
-    input done, data_out, parity_bit;
+    input done, data_out, parity_isright, parity_bit;
     output start_tx, data_in, parity_sel;
   endclocking
 
